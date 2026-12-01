@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fonksiyon Grafiği Keşif Aracı (Çevrimdışı)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --teal: #0d9488;
+      --amber: #f59e0b;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .font-math {
+      font-family: var(--font-mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Üst Başlık */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--indigo);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--indigo-bg);
+      color: var(--indigo-dark);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-indigo { background: var(--indigo); }
+    .dot-red { background: #dc2626; }
+    .dot-blue { background: #2563eb; }
+
+    .btn-clear {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .btn-clear:hover {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-color: #fecdd3;
+    }
+
+    /* Ana Izgara */
+    .main-grid {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 380px 1fr;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .main-grid {
+        grid-template-columns: 410px 1fr;
+      }
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Kartlar */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .card-pad {
+      padding: 16px;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .status-valid {
+      color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .status-invalid {
+      color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    /* Giriş Alanları */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+      background: #ffffff;
+    }
+
+    .input-prefix {
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 8px;
+      user-select: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .prefix-indigo { color: var(--indigo); }
+    .prefix-muted { color: var(--text-muted); }
+
+    .text-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .standalone-input {
+      width: 100%;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .standalone-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+      background: #ffffff;
+    }
+
+    /* Butonlar */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.08s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--indigo-dark); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { background: var(--emerald-dark); }
+
+    .btn-danger-soft {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+    .btn-danger-soft:hover { background: #fecdd3; }
+
+    .btn-full { flex: 1; }
+
+    .error-text {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--rose);
+    }
+
+    /* Hazır Örnekler */
+    .presets-wrap {
+      margin-top: 12px;
+    }
+
+    .tiny-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-light);
+      margin-bottom: 6px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .preset-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--bg-page);
+      color: #334155;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .preset-btn.active {
+      background: var(--indigo-bg);
+      color: var(--indigo-dark);
+      border-color: var(--indigo-border);
+      font-weight: 600;
+    }
+
+    /* Sekmeler */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .tab-btn {
+      padding: 12px 10px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--indigo-dark);
+      font-weight: 700;
+      border-bottom-color: var(--indigo);
+    }
+
+    .panel-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .quick-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: #334155;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .quick-btn:hover {
+      background: var(--indigo-bg);
+      color: var(--indigo-dark);
+    }
+
+    .quick-btn.highlight {
+      background: var(--indigo-bg);
+      color: var(--indigo-dark);
+      border-color: var(--indigo-border);
+    }
+
+    /* Aralık Grid */
+    .range-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .range-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .range-preview {
+      font-size: 12px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .range-preview.error {
+      color: var(--rose);
+    }
+
+    .speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .speed-select {
+      font-size: 12px;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 4px 8px;
+      color: #334155;
+      outline: none;
+    }
+
+    /* Hesaplama Kartı */
+    .calc-card {
+      background: linear-gradient(135deg, #4f46e5, #6d28d9);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.22);
+    }
+
+    .calc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .calc-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #c7d2fe;
+    }
+
+    .calc-badge {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .calc-formula {
+      font-size: 16px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .calc-explain {
+      font-size: 12px;
+      color: #e0e7ff;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Değer Tablosu */
+    .table-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-scroll {
+      max-height: 256px;
+      overflow-y: auto;
+    }
+
+    .table-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    table.data-table thead {
+      background: var(--bg-page);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.data-table th {
+      padding: 8px 12px;
+    }
+
+    table.data-table td {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    table.data-table tbody tr {
+      cursor: pointer;
+      color: #334155;
+      transition: background 0.12s;
+    }
+
+    table.data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    table.data-table tbody tr.selected {
+      background: var(--indigo-bg);
+      color: #312e81;
+      font-weight: 700;
+    }
+
+    .text-right { text-align: right; }
+
+    .delete-pt-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-light);
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .delete-pt-btn:hover {
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
+    .empty-msg {
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    /* Sağ Panel: Grafik */
+    .graph-toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s;
+    }
+
+    .toggle-pill:hover {
+      border-color: var(--indigo-border);
+    }
+
+    .toggle-pill input {
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tool-btn:hover { background: var(--bg-subtle); }
+    .tool-btn.accent:hover {
+      background: var(--indigo-bg);
+      color: var(--indigo-dark);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: #ffffff;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .canvas-wrapper:active { cursor: grabbing; }
+
+    @media (min-width: 640px) {
+      .canvas-wrapper { height: 560px; }
+    }
+
+    @media (min-width: 1024px) {
+      .canvas-wrapper { height: 640px; }
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .canvas-badge-tl {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .canvas-badge-br {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.84);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .canvas-badge-bl {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: none;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .canvas-badge-bl { display: flex; }
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    @keyframes popIn {
+      0% { transform: translateY(8px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast {
+      animation: popIn 0.22s ease-out forwards;
+      pointer-events: auto;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .toast-info { background: #0f172a; }
+    .toast-error { background: var(--rose); }
+    .toast-success { background: var(--emerald); }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M7 16c2-5 4-9 7-9s3 5 6-2"/>
+            <circle cx="7" cy="16" r="1.5" fill="currentColor"/>
+            <circle cx="14" cy="7" r="1.5" fill="currentColor"/>
+            <circle cx="20" cy="5" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Fonksiyon Grafiği Keşif Aracı</h1>
+          <p>x değerlerinden (x, y) noktalarına, noktalardan grafiğe adım adım görsel anlatım</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="pointCountBadge" class="badge-count">
+          <span class="dot dot-indigo"></span>
+          <span>3 nokta</span>
+        </span>
+        <button id="btnClearPoints" type="button" class="btn-clear">
+          Noktaları Temizle
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik -->
+  <main class="main-grid">
+
+    <!-- Sol Panel -->
+    <aside class="sidebar">
+
+      <!-- 1. Fonksiyon Tanımlama Kartı -->
+      <section class="card card-pad">
+        <div class="card-header-row">
+          <label for="funcInput" class="section-label">1. Fonksiyonu Yaz</label>
+          <span id="funcStatus" class="status-pill status-valid">Geçerli</span>
+        </div>
+
+        <div class="input-row">
+          <div class="input-box">
+            <span class="font-math input-prefix prefix-indigo">f(x) =</span>
+            <input id="funcInput" type="text" value="4x + 5" autocomplete="off" spellcheck="false"
+              placeholder="Örn: 4x + 5 veya x^2 - 3"
+              class="text-input font-math">
+          </div>
+          <button id="btnApplyFunc" type="button" class="btn btn-primary">
+            Uygula
+          </button>
+        </div>
+        <p id="funcError" class="error-text hidden"></p>
+
+        <div class="presets-wrap">
+          <p class="tiny-label">Hazır örnekler:</p>
+          <div class="chip-list" id="presetContainer">
+            <button type="button" data-expr="4x + 5" class="preset-btn font-math active">4x + 5</button>
+            <button type="button" data-expr="x^2 - 4" class="preset-btn font-math">x^2 - 4</button>
+            <button type="button" data-expr="-0.5x + 3" class="preset-btn font-math">-0.5x + 3</button>
+            <button type="button" data-expr="sin(x) * 3" class="preset-btn font-math">sin(x) * 3</button>
+            <button type="button" data-expr="|x - 2|" class="preset-btn font-math">|x - 2|</button>
+            <button type="button" data-expr="0.2x^3 - x" class="preset-btn font-math">0.2x^3 - x</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Nokta Ekleme Modları -->
+      <section class="card">
+        <div class="tabs-bar">
+          <button id="tabManual" type="button" class="tab-btn active">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/></svg>
+            Tek Tek x Gir
+          </button>
+          <button id="tabRange" type="button" class="tab-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3"/></svg>
+            Aralık &amp; Adım
+          </button>
+        </div>
+
+        <!-- Mod 1: Tek Tek Değer Girme -->
+        <div id="panelManual" class="panel-body">
+          <p class="helper-text">
+            Bir <strong class="font-math" style="color:#334155">x</strong> değeri yaz. Araç <strong class="font-math" style="color:#4f46e5">y = f(x)</strong> değerini hesaplayıp koordinat sisteminde işaretlesin.
+          </p>
+
+          <form id="manualForm" class="input-row">
+            <div class="input-box">
+              <span class="font-math input-prefix prefix-muted">x =</span>
+              <input id="manualXInput" type="text" inputmode="decimal" placeholder="Örn: 2 veya 3,5"
+                class="text-input font-math">
+            </div>
+            <button type="submit" class="btn btn-emerald">
+              Hesapla &amp; İşaretle
+            </button>
+          </form>
+
+          <div class="chip-list">
+            <span class="tiny-label" style="margin:0 4px 0 0">Hızlı ekle:</span>
+            <button type="button" data-quick-x="-2" class="quick-btn quick-x-btn font-math">-2</button>
+            <button type="button" data-quick-x="-1" class="quick-btn quick-x-btn font-math">-1</button>
+            <button type="button" data-quick-x="0" class="quick-btn quick-x-btn font-math">0</button>
+            <button type="button" data-quick-x="1" class="quick-btn quick-x-btn font-math">1</button>
+            <button type="button" data-quick-x="2" class="quick-btn quick-x-btn font-math">2</button>
+            <button type="button" data-quick-x="3" class="quick-btn quick-x-btn font-math">3</button>
+          </div>
+        </div>
+
+        <!-- Mod 2: Aralık ve Adım ile Doldurma -->
+        <div id="panelRange" class="panel-body hidden">
+          <p class="helper-text">
+            Belirli bir aralıkta küçük adımlarla ilerleyerek noktaların nasıl bir grafik oluşturduğunu izle.
+          </p>
+
+          <form id="rangeForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="range-grid">
+              <div>
+                <label for="rangeStart" class="field-label">Başlangıç (x₁)</label>
+                <input id="rangeStart" type="text" inputmode="decimal" value="3" class="standalone-input font-math">
+              </div>
+              <div>
+                <label for="rangeEnd" class="field-label">Bitiş (x₂)</label>
+                <input id="rangeEnd" type="text" inputmode="decimal" value="8" class="standalone-input font-math">
+              </div>
+              <div>
+                <label for="rangeStep" class="field-label">Adım Aralığı</label>
+                <input id="rangeStep" type="text" inputmode="decimal" value="0,1" class="standalone-input font-math">
+              </div>
+            </div>
+
+            <div class="range-bar">
+              <span id="rangePreviewText" class="range-preview">51 nokta hesaplanacak</span>
+              <div class="speed-wrap">
+                <label for="animSpeed" class="tiny-label" style="margin:0">Çizim:</label>
+                <select id="animSpeed" class="speed-select">
+                  <option value="45">Adım Adım (Orta)</option>
+                  <option value="120">Yavaş (Ders Modu)</option>
+                  <option value="15">Hızlı</option>
+                  <option value="0">Anında</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <button id="btnRunRange" type="submit" class="btn btn-primary btn-full">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Aralığı Hesapla ve Yerleştir
+              </button>
+              <button id="btnStopAnim" type="button" class="btn btn-danger-soft hidden">
+                Durdur
+              </button>
+            </div>
+          </form>
+
+          <div class="chip-list">
+            <span class="tiny-label" style="margin:0 4px 0 0">Hızlı adım dene:</span>
+            <button type="button" data-step="1" class="quick-btn quick-step-btn font-math">1</button>
+            <button type="button" data-step="0,5" class="quick-btn quick-step-btn font-math">0,5</button>
+            <button type="button" data-step="0,2" class="quick-btn quick-step-btn font-math">0,2</button>
+            <button type="button" data-step="0,1" class="quick-btn quick-step-btn highlight font-math">0,1</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Adım Adım Hesaplama Kartı -->
+      <section id="calcCard" class="calc-card">
+        <div class="calc-top">
+          <span class="calc-title">Son Hesaplanan Nokta</span>
+          <span id="calcBadge" class="calc-badge font-math">(1, 9)</span>
+        </div>
+        <div id="calcFormula" class="calc-formula font-math">
+          f(1) = 4·(1) + 5 = 9
+        </div>
+        <p id="calcExplain" class="calc-explain">
+          x ekseninde <strong>1</strong> hizasından yukarı ilerleyip y = <strong>9</strong> noktasında işaretlendi.
+        </p>
+      </section>
+
+      <!-- 4. Değer Tablosu -->
+      <section class="card">
+        <div class="table-header">
+          <h2 class="section-label">Değer Tablosu (x, y)</h2>
+          <span class="tiny-label" style="margin:0">Satıra tıkla, grafikte vurgula</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>x</th>
+                <th>y = f(x)</th>
+                <th>Nokta</th>
+                <th class="text-right">Sil</th>
+              </tr>
+            </thead>
+            <tbody id="pointsTableBody" class="font-math"></tbody>
+          </table>
+          <div id="emptyTableMsg" class="empty-msg hidden">
+            Henüz nokta eklenmedi. Yukarıdan bir x değeri girerek başlayabilirsin.
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Sağ Panel: İnteraktif Koordinat Sistemi -->
+    <section class="card">
+      <div class="graph-toolbar">
+        <div class="toggle-group">
+          <label class="toggle-pill">
+            <input id="toggleCurve" type="checkbox">
+            <span>Sürekli Eğri</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="toggleConnect" type="checkbox">
+            <span>Noktaları Birleştir</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="toggleGuides" type="checkbox" checked>
+            <span>İzdüşüm</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="toggleLabels" type="checkbox" checked>
+            <span>Etiketler</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="toggleAutoFit" type="checkbox" checked>
+            <span>Oto Odak</span>
+          </label>
+        </div>
+
+        <div class="zoom-group">
+          <button id="btnZoomIn" type="button" title="Yakınlaştır" class="tool-btn">+</button>
+          <button id="btnZoomOut" type="button" title="Uzaklaştır" class="tool-btn">−</button>
+          <button id="btnFitPoints" type="button" title="Noktalara Odaklan" class="tool-btn accent">Odakla</button>
+          <button id="btnResetView" type="button" title="Merkeze Sıfırla" class="tool-btn">Sıfırla</button>
+        </div>
+      </div>
+
+      <div id="canvasWrapper" class="canvas-wrapper">
+        <canvas id="graphCanvas"></canvas>
+
+        <div class="canvas-badge-tl">
+          <span class="dot dot-indigo"></span>
+          <span id="canvasFuncLabel" class="font-math">f(x) = 4x + 5</span>
+        </div>
+
+        <div id="cursorCoordBadge" class="canvas-badge-br font-math">
+          x: 0,00 | y: 0,00
+        </div>
+
+        <div class="canvas-badge-bl">
+          <span>Sürükle: Kaydır</span>
+          <span>•</span>
+          <span>Tekerlek: Yakınlaştır</span>
+          <span>•</span>
+          <span>Nokta üzeri: İncele</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GÜVENLİ MATEMATİK İFADE AYRIŞTIRICI (Recursive Descent Parser)
+    // =========================================================================
+    const MATH_FUNCS = {
+      sin: Math.sin,
+      cos: Math.cos,
+      tan: Math.tan,
+      asin: Math.asin,
+      acos: Math.acos,
+      atan: Math.atan,
+      sqrt: Math.sqrt,
+      abs: Math.abs,
+      ln: Math.log,
+      log: Math.log10,
+      exp: Math.exp,
+      floor: Math.floor,
+      ceil: Math.ceil,
+      round: Math.round
+    };
+
+    const MATH_CONSTS = {
+      pi: Math.PI,
+      e: Math.E
+    };
+
+    function normalizeTurkishNumber(str) {
+      if (typeof str !== 'string') return NaN;
+      const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+      if (cleaned === '' || cleaned === '-' || cleaned === '+') return NaN;
+      const val = Number(cleaned);
+      return Number.isFinite(val) ? val : NaN;
+    }
+
+    function preprocessExpression(raw) {
+      let s = raw.trim();
+      s = s.replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i, '');
+      s = s.replace(/(\d),(\d)/g, '$1.$2');
+      s = s.replace(/[·×]/g, '*').replace(/[−–]/g, '-').replace(/÷/g, '/');
+      while (/\|[^|]+\|/.test(s)) {
+        s = s.replace(/\|([^|]+)\|/g, 'abs($1)');
+      }
+      return s;
+    }
+
+    function tokenize(expr) {
+      const tokens = [];
+      let i = 0;
+      while (i < expr.length) {
+        const ch = expr[i];
+        if (/\s/.test(ch)) { i++; continue; }
+
+        if (/\d/.test(ch) || (ch === '.' && /\d/.test(expr[i + 1] || ''))) {
+          let numStr = '';
+          let dotCount = 0;
+          while (i < expr.length && (/\d/.test(expr[i]) || expr[i] === '.')) {
+            if (expr[i] === '.') dotCount++;
+            if (dotCount > 1) throw new Error('Geçersiz sayı biçimi');
+            numStr += expr[i++];
+          }
+          tokens.push({ type: 'NUM', value: parseFloat(numStr) });
+          continue;
+        }
+
+        if (/[a-zA-Z]/.test(ch)) {
+          let id = '';
+          while (i < expr.length && /[a-zA-Z]/.test(expr[i])) {
+            id += expr[i++];
+          }
+          const lower = id.toLowerCase();
+          if (lower === 'x') {
+            tokens.push({ type: 'VAR', value: 'x' });
+          } else if (lower in MATH_FUNCS) {
+            tokens.push({ type: 'FUNC', value: lower });
+          } else if (lower in MATH_CONSTS) {
+            tokens.push({ type: 'NUM', value: MATH_CONSTS[lower] });
+          } else {
+            throw new Error(`Tanınmayan ifade: "${id}"`);
+          }
+          continue;
+        }
+
+        if ('+-*/^()'.includes(ch)) {
+          tokens.push({ type: 'OP', value: ch });
+          i++;
+          continue;
+        }
+
+        throw new Error(`Geçersiz karakter: "${ch}"`);
+      }
+
+      const out = [];
+      for (let k = 0; k < tokens.length; k++) {
+        const curr = tokens[k];
+        const prev = out[out.length - 1];
+        if (prev) {
+          const prevIsVal = prev.type === 'NUM' || prev.type === 'VAR' || (prev.type === 'OP' && prev.value === ')');
+          const currStartsVal = curr.type === 'VAR' || curr.type === 'FUNC' || curr.type === 'NUM' || (curr.type === 'OP' && curr.value === '(');
+          if (prevIsVal && currStartsVal) {
+            out.push({ type: 'OP', value: '*' });
+          }
+        }
+        out.push(curr);
+      }
+      return out;
+    }
+
+    function compileExpression(raw) {
+      const cleaned = preprocessExpression(raw);
+      if (!cleaned) throw new Error('Lütfen bir fonksiyon yazın');
+      const tokens = tokenize(cleaned);
+      let pos = 0;
+
+      function peek() { return tokens[pos]; }
+      function consume() { return tokens[pos++]; }
+
+      function parseExpr() {
+        let node = parseTerm();
+        while (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const right = parseTerm();
+          node = { type: 'BIN', op, left: node, right };
+        }
+        return node;
+      }
+
+      function parseTerm() {
+        let node = parseUnary();
+        while (peek() && peek().type === 'OP' && (peek().value === '*' || peek().value === '/')) {
+          const op = consume().value;
+          const right = parseUnary();
+          node = { type: 'BIN', op, left: node, right };
+        }
+        return node;
+      }
+
+      function parseUnary() {
+        if (peek() && peek().type === 'OP' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const arg = parseUnary();
+          return { type: 'UNARY', op, arg };
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        let base = parsePrimary();
+        if (peek() && peek().type === 'OP' && peek().value === '^') {
+          consume();
+          const exp = parseUnary();
+          return { type: 'BIN', op: '^', left: base, right: exp };
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        const tok = peek();
+        if (!tok) throw new Error('Eksik ifade');
+
+        if (tok.type === 'NUM') {
+          consume();
+          return { type: 'NUM', value: tok.value };
+        }
+        if (tok.type === 'VAR') {
+          consume();
+          return { type: 'VAR' };
+        }
+        if (tok.type === 'FUNC') {
+          const fnName = consume().value;
+          if (!peek() || peek().type !== 'OP' || peek().value !== '(') {
+            throw new Error(`"${fnName}" fonksiyonundan sonra parantez kullanın, örn: ${fnName}(x)`);
+          }
+          consume();
+          const arg = parseExpr();
+          if (!peek() || peek().type !== 'OP' || peek().value !== ')') {
+            throw new Error('Kapanmayan parantez');
+          }
+          consume();
+          return { type: 'CALL', fn: fnName, arg };
+        }
+        if (tok.type === 'OP' && tok.value === '(') {
+          consume();
+          const inner = parseExpr();
+          if (!peek() || peek().type !== 'OP' || peek().value !== ')') {
+            throw new Error('Kapanmayan parantez');
+          }
+          consume();
+          return inner;
+        }
+        throw new Error(`Beklenmeyen ifade: "${tok.value}"`);
+      }
+
+      const ast = parseExpr();
+      if (pos < tokens.length) {
+        throw new Error('İfade sonu geçersiz, lütfen parantez ve işaretleri kontrol edin');
+      }
+
+      function evalNode(node, x) {
+        switch (node.type) {
+          case 'NUM': return node.value;
+          case 'VAR': return x;
+          case 'UNARY': return node.op === '-' ? -evalNode(node.arg, x) : evalNode(node.arg, x);
+          case 'CALL': return MATH_FUNCS[node.fn](evalNode(node.arg, x));
+          case 'BIN': {
+            const l = evalNode(node.left, x);
+            const r = evalNode(node.right, x);
+            if (node.op === '+') return l + r;
+            if (node.op === '-') return l - r;
+            if (node.op === '*') return l * r;
+            if (node.op === '/') return r === 0 ? NaN : l / r;
+            if (node.op === '^') return Math.pow(l, r);
+          }
+        }
+        return NaN;
+      }
+
+      return {
+        cleaned,
+        evaluate: (x) => {
+          const res = evalNode(ast, x);
+          return Number.isFinite(res) ? res : NaN;
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. SAYI BİÇİMLENDİRME VE YARDIMCILAR
+    // =========================================================================
+    function formatNum(n, maxDecimals = 3) {
+      if (!Number.isFinite(n)) return 'Tanımsız';
+      const rounded = Math.abs(n) < 1e-10 ? 0 : Number(n.toFixed(maxDecimals));
+      return String(rounded).replace('.', ',');
+    }
+
+    function buildSubstitutionText(cleanedExpr, xVal, yVal) {
+      const xStr = formatNum(xVal, 4);
+      const substituted = cleanedExpr
+        .replace(/(\d|\))x(?![a-zA-Z])/gi, '$1·x')
+        .replace(/(?<![a-zA-Z])x(?![a-zA-Z])/gi, `(${xStr})`)
+        .replace(/\*/g, '·');
+      return `f(${xStr}) = ${substituted} = ${formatNum(yVal, 4)}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 3. UYGULAMA DURUMU (STATE)
+    // =========================================================================
+    const state = {
+      exprRaw: '4x + 5',
+      compiled: null,
+      points: [],
+      nextId: 1,
+      latestPointId: null,
+      selectedPointId: null,
+      hoveredPointId: null,
+      showCurve: false,
+      connectPoints: false,
+      showGuides: true,
+      showLabels: true,
+      autoFit: true,
+      view: { xMin: -6, xMax: 6, yMin: -4, yMax: 16 },
+      rangeTimer: null,
+      dropAnim: null,
+      isDragging: false,
+      dragStartPx: { x: 0, y: 0 },
+      dragStartView: null,
+      cursorWorld: { x: 0, y: 0 }
+    };
+
+    // =========================================================================
+    // 4. DOM REFERANSLARI
+    // =========================================================================
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+
+    const funcInput = document.getElementById('funcInput');
+    const funcStatus = document.getElementById('funcStatus');
+    const funcError = document.getElementById('funcError');
+    const canvasFuncLabel = document.getElementById('canvasFuncLabel');
+    const pointCountBadge = document.getElementById('pointCountBadge');
+
+    const tabManual = document.getElementById('tabManual');
+    const tabRange = document.getElementById('tabRange');
+    const panelManual = document.getElementById('panelManual');
+    const panelRange = document.getElementById('panelRange');
+
+    const manualForm = document.getElementById('manualForm');
+    const manualXInput = document.getElementById('manualXInput');
+
+    const rangeForm = document.getElementById('rangeForm');
+    const rangeStart = document.getElementById('rangeStart');
+    const rangeEnd = document.getElementById('rangeEnd');
+    const rangeStep = document.getElementById('rangeStep');
+    const rangePreviewText = document.getElementById('rangePreviewText');
+    const animSpeed = document.getElementById('animSpeed');
+    const btnRunRange = document.getElementById('btnRunRange');
+    const btnStopAnim = document.getElementById('btnStopAnim');
+
+    const calcBadge = document.getElementById('calcBadge');
+    const calcFormula = document.getElementById('calcFormula');
+    const calcExplain = document.getElementById('calcExplain');
+
+    const pointsTableBody = document.getElementById('pointsTableBody');
+    const emptyTableMsg = document.getElementById('emptyTableMsg');
+    const cursorCoordBadge = document.getElementById('cursorCoordBadge');
+
+    const toggleCurve = document.getElementById('toggleCurve');
+    const toggleConnect = document.getElementById('toggleConnect');
+    const toggleGuides = document.getElementById('toggleGuides');
+    const toggleLabels = document.getElementById('toggleLabels');
+    const toggleAutoFit = document.getElementById('toggleAutoFit');
+
+    // =========================================================================
+    // 5. KOORDİNAT DÖNÜŞÜMLERİ VE KAMERA
+    // =========================================================================
+    function getCanvasDims() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      return { w: Math.max(100, rect.width), h: Math.max(100, rect.height) };
+    }
+
+    function worldToScreen(wx, wy) {
+      const { w, h } = getCanvasDims();
+      const { xMin, xMax, yMin, yMax } = state.view;
+      const sx = ((wx - xMin) / (xMax - xMin)) * w;
+      const sy = h - ((wy - yMin) / (yMax - yMin)) * h;
+      return { x: sx, y: sy };
+    }
+
+    function screenToWorld(sx, sy) {
+      const { w, h } = getCanvasDims();
+      const { xMin, xMax, yMin, yMax } = state.view;
+      const wx = xMin + (sx / w) * (xMax - xMin);
+      const wy = yMin + ((h - sy) / h) * (yMax - yMin);
+      return { x: wx, y: wy };
+    }
+
+    function fitViewToPoints() {
+      if (state.points.length === 0) {
+        resetView();
+        return;
+      }
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of state.points) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      if (minX > 0 && minX < 12) minX = Math.min(minX, -1);
+      if (maxX < 0 && maxX > -12) maxX = Math.max(maxX, 1);
+      if (minY > 0 && minY < 18) minY = Math.min(minY, -2);
+      if (maxY < 0 && maxY > -18) maxY = Math.max(maxY, 2);
+
+      let dx = maxX - minX;
+      let dy = maxY - minY;
+      if (dx < 2) { minX -= 2; maxX += 2; dx = maxX - minX; }
+      if (dy < 2) { minY -= 2; maxY += 2; dy = maxY - minY; }
+
+      const padX = dx * 0.16;
+      const padY = dy * 0.18;
+
+      state.view = {
+        xMin: minX - padX,
+        xMax: maxX + padX,
+        yMin: minY - padY,
+        yMax: maxY + padY
+      };
+      draw();
+    }
+
+    function resetView() {
+      state.view = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
+      draw();
+    }
+
+    function zoomAt(factor, centerSx, centerSy) {
+      const { w, h } = getCanvasDims();
+      const cx = centerSx ?? w / 2;
+      const cy = centerSy ?? h / 2;
+      const before = screenToWorld(cx, cy);
+      const xSpan = (state.view.xMax - state.view.xMin) * factor;
+      const ySpan = (state.view.yMax - state.view.yMin) * factor;
+      if (xSpan < 1e-3 || xSpan > 1e5 || ySpan < 1e-3 || ySpan > 1e5) return;
+
+      const rx = cx / w;
+      const ry = (h - cy) / h;
+      state.view.xMin = before.x - rx * xSpan;
+      state.view.xMax = state.view.xMin + xSpan;
+      state.view.yMin = before.y - ry * ySpan;
+      state.view.yMax = state.view.yMin + ySpan;
+      draw();
+    }
+
+    // =========================================================================
+    // 6. CANVAS ÇİZİM MOTORU
+    // =========================================================================
+    function niceStep(range, targetTicks) {
+      const rough = range / targetTicks;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+      const norm = rough / pow10;
+      let step;
+      if (norm < 1.5) step = 1;
+      else if (norm < 3) step = 2;
+      else if (norm < 7) step = 5;
+      else step = 10;
+      return step * pow10;
+    }
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const { w, h } = getCanvasDims();
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function draw() {
+      const { w, h } = getCanvasDims();
+      const { xMin, xMax, yMin, yMax } = state.view;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const xStep = niceStep(xMax - xMin, Math.max(5, Math.floor(w / 80)));
+      const yStep = niceStep(yMax - yMin, Math.max(5, Math.floor(h / 70)));
+
+      // Alt ızgara
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const xMinor = xStep / 2;
+      for (let x = Math.floor(xMin / xMinor) * xMinor; x <= xMax; x += xMinor) {
+        const sx = worldToScreen(x, 0).x;
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+      }
+      const yMinor = yStep / 2;
+      for (let y = Math.floor(yMin / yMinor) * yMinor; y <= yMax; y += yMinor) {
+        const sy = worldToScreen(0, y).y;
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+      }
+      ctx.stroke();
+
+      // Ana ızgara
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = Math.floor(xMin / xStep) * xStep; x <= xMax; x += xStep) {
+        const sx = worldToScreen(x, 0).x;
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+      }
+      for (let y = Math.floor(yMin / yStep) * yStep; y <= yMax; y += yStep) {
+        const sy = worldToScreen(0, y).y;
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+      }
+      ctx.stroke();
+
+      // Eksenler
+      const origin = worldToScreen(0, 0);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+
+      if (origin.y >= 0 && origin.y <= h) {
+        ctx.beginPath();
+        ctx.moveTo(0, origin.y);
+        ctx.lineTo(w, origin.y);
+        ctx.stroke();
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(w - 2, origin.y);
+        ctx.lineTo(w - 10, origin.y - 4);
+        ctx.lineTo(w - 10, origin.y + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (origin.x >= 0 && origin.x <= w) {
+        ctx.beginPath();
+        ctx.moveTo(origin.x, h);
+        ctx.lineTo(origin.x, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(origin.x, 2);
+        ctx.lineTo(origin.x - 4, 10);
+        ctx.lineTo(origin.x + 4, 10);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Eksen sayıları
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let x = Math.floor(xMin / xStep) * xStep; x <= xMax; x += xStep) {
+        if (Math.abs(x) < xStep * 0.01) continue;
+        const sx = worldToScreen(x, 0).x;
+        if (sx < 24 || sx > w - 24) continue;
+        const labelY = (origin.y >= 0 && origin.y <= h - 24) ? origin.y + 6 : h - 18;
+        ctx.fillText(formatNum(x, 2), sx, labelY);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let y = Math.floor(yMin / yStep) * yStep; y <= yMax; y += yStep) {
+        if (Math.abs(y) < yStep * 0.01) continue;
+        const sy = worldToScreen(0, y).y;
+        if (sy < 16 || sy > h - 20) continue;
+        const labelX = (origin.x >= 34 && origin.x <= w - 8) ? origin.x - 7 : 32;
+        ctx.fillText(formatNum(y, 2), labelX, sy);
+      }
+
+      ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      if (origin.y >= 12 && origin.y <= h - 12) {
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('x', w - 12, origin.y - 6);
+      }
+      if (origin.x >= 12 && origin.x <= w - 12) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('y', origin.x + 8, 8);
+      }
+      if (origin.x >= 16 && origin.x <= w - 16 && origin.y >= 16 && origin.y <= h - 16) {
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('0', origin.x - 5, origin.y + 5);
+      }
+
+      // Sürekli Eğri
+      if (state.showCurve && state.compiled) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(79, 70, 229, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const samples = Math.min(900, Math.max(300, Math.floor(w * 1.2)));
+        let penDown = false;
+        let prevSy = null;
+        for (let i = 0; i <= samples; i++) {
+          const wx = xMin + (i / samples) * (xMax - xMin);
+          const wy = state.compiled.evaluate(wx);
+          if (!Number.isFinite(wy)) { penDown = false; continue; }
+          const pt = worldToScreen(wx, wy);
+          if (penDown && prevSy !== null && Math.abs(pt.y - prevSy) > h * 1.2) penDown = false;
+          if (!penDown) { ctx.moveTo(pt.x, pt.y); penDown = true; }
+          else { ctx.lineTo(pt.x, pt.y); }
+          prevSy = pt.y;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Noktaları Birleştir
+      if (state.connectPoints && state.points.length >= 2) {
+        const sorted = [...state.points].sort((a, b) => a.x - b.x);
+        ctx.save();
+        ctx.strokeStyle = '#0d9488';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        sorted.forEach((p, idx) => {
+          const s = worldToScreen(p.x, p.y);
+          if (idx === 0) ctx.moveTo(s.x, s.y);
+          else ctx.lineTo(s.x, s.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // İzdüşüm çizgileri
+      const focusId = state.hoveredPointId ?? state.selectedPointId;
+      const focusPoint = state.points.find(p => p.id === focusId);
+
+      let animProgress = 1;
+      if (state.dropAnim && focusPoint && state.dropAnim.pointId === focusPoint.id) {
+        const elapsed = performance.now() - state.dropAnim.startTime;
+        animProgress = Math.min(1, elapsed / state.dropAnim.duration);
+        if (animProgress < 1) requestAnimationFrame(draw);
+        else state.dropAnim = null;
+      }
+
+      if (state.showGuides && focusPoint) {
+        const sp = worldToScreen(focusPoint.x, focusPoint.y);
+        const xAxisPt = worldToScreen(focusPoint.x, 0);
+        const yAxisPt = worldToScreen(0, focusPoint.y);
+
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.6;
+
+        const curY = xAxisPt.y + (sp.y - xAxisPt.y) * animProgress;
+        ctx.strokeStyle = '#6366f1';
+        ctx.beginPath();
+        ctx.moveTo(xAxisPt.x, xAxisPt.y);
+        ctx.lineTo(sp.x, curY);
+        ctx.stroke();
+
+        const curX = sp.x + (yAxisPt.x - sp.x) * animProgress;
+        ctx.strokeStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(sp.x, sp.y);
+        ctx.lineTo(curX, yAxisPt.y);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#4f46e5';
+        ctx.beginPath();
+        ctx.arc(xAxisPt.x, xAxisPt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.arc(yAxisPt.x, yAxisPt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = 'bold 11px ui-monospace, SFMono-Regular, monospace';
+        drawPillLabel(ctx, `x=${formatNum(focusPoint.x, 2)}`, xAxisPt.x, xAxisPt.y + (focusPoint.y >= 0 ? 16 : -16), '#4f46e5', '#ffffff');
+        drawPillLabel(ctx, `y=${formatNum(focusPoint.y, 2)}`, yAxisPt.x + (focusPoint.x >= 0 ? -36 : 36), yAxisPt.y, '#059669', '#ffffff');
+        ctx.restore();
+      }
+
+      // Noktalar
+      const manyPoints = state.points.length > 20;
+      const baseRadius = manyPoints ? 4 : 6;
+
+      for (const p of state.points) {
+        const sp = worldToScreen(p.x, p.y);
+        if (sp.x < -20 || sp.x > w + 20 || sp.y < -20 || sp.y > h + 20) continue;
+
+        const isLatest = p.id === state.latestPointId;
+        const isFocused = p.id === focusId;
+        const r = (isLatest || isFocused) ? baseRadius + 2.5 : baseRadius;
+
+        if (isLatest || isFocused) {
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, r + 6, 0, Math.PI * 2);
+          ctx.fillStyle = isLatest ? 'rgba(220, 38, 38, 0.22)' : 'rgba(37, 99, 235, 0.20)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = isLatest ? '#dc2626' : '#2563eb';
+        ctx.fill();
+        ctx.lineWidth = (isLatest || isFocused) ? 2.5 : 1.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        if (state.showLabels && (!manyPoints || isFocused || isLatest)) {
+          const text = `(${formatNum(p.x, 2)}, ${formatNum(p.y, 2)})`;
+          ctx.font = (isLatest || isFocused) ? 'bold 11px ui-monospace, SFMono-Regular, monospace' : '600 10.5px ui-monospace, SFMono-Regular, monospace';
+          const bg = isLatest ? '#991b1b' : (isFocused ? '#1e3a8a' : 'rgba(255, 255, 255, 0.94)');
+          const fg = (isLatest || isFocused) ? '#ffffff' : '#1e293b';
+          const border = isLatest ? '#dc2626' : (isFocused ? '#2563eb' : '#cbd5e1');
+          drawPillLabel(ctx, text, sp.x + 8, sp.y - 14, bg, fg, border, 'left');
+        }
+      }
+    }
+
+    function drawPillLabel(ctx, text, x, y, bg, fg, border = null, align = 'center') {
+      const padX = 6;
+      const metrics = ctx.measureText(text);
+      const boxW = metrics.width + padX * 2;
+      const boxH = 18;
+      const drawX = align === 'left' ? x : x - boxW / 2;
+      const drawY = y - boxH / 2;
+
+      ctx.save();
+      ctx.beginPath();
+      const rad = 6;
+      ctx.moveTo(drawX + rad, drawY);
+      ctx.lineTo(drawX + boxW - rad, drawY);
+      ctx.quadraticCurveTo(drawX + boxW, drawY, drawX + boxW, drawY + rad);
+      ctx.lineTo(drawX + boxW, drawY + boxH - rad);
+      ctx.quadraticCurveTo(drawX + boxW, drawY + boxH, drawX + boxW - rad, drawY + boxH);
+      ctx.lineTo(drawX + rad, drawY + boxH);
+      ctx.quadraticCurveTo(drawX, drawY + boxH, drawX, drawY + boxH - rad);
+      ctx.lineTo(drawX, drawY + rad);
+      ctx.quadraticCurveTo(drawX, drawY, drawX + rad, drawY);
+      ctx.closePath();
+
+      ctx.fillStyle = bg;
+      ctx.fill();
+      if (border) {
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, drawX + padX, drawY + boxH / 2 + 0.5);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. NOKTA VE FONKSİYON YÖNETİMİ
+    // =========================================================================
+    function applyFunction(rawExpr, recalcExisting = true) {
+      stopRangeAnimation();
+      try {
+        const compiled = compileExpression(rawExpr);
+        state.exprRaw = rawExpr.trim();
+        state.compiled = compiled;
+
+        funcStatus.textContent = 'Geçerli';
+        funcStatus.className = 'status-pill status-valid';
+        funcError.classList.add('hidden');
+        canvasFuncLabel.textContent = `f(x) = ${compiled.cleaned}`;
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const isMatch = btn.dataset.expr.replace(/\s+/g, '') === state.exprRaw.replace(/\s+/g, '');
+          btn.classList.toggle('active', isMatch);
+        });
+
+        if (recalcExisting && state.points.length > 0) {
+          const updated = [];
+          for (const p of state.points) {
+            const newY = compiled.evaluate(p.x);
+            if (Number.isFinite(newY)) updated.push({ ...p, y: newY });
+          }
+          state.points = updated;
+          if (state.points.length > 0) {
+            const last = state.points[state.points.length - 1];
+            state.latestPointId = last.id;
+            state.selectedPointId = last.id;
+            updateCalcCard(last);
+          }
+          renderTable();
+          if (state.autoFit) fitViewToPoints();
+        }
+        draw();
+        return true;
+      } catch (err) {
+        funcStatus.textContent = 'Hatalı';
+        funcStatus.className = 'status-pill status-invalid';
+        funcError.textContent = err.message;
+        funcError.classList.remove('hidden');
+        return false;
+      }
+    }
+
+    function addPoint(xVal, source = 'manual', animate = true, refit = true) {
+      if (!state.compiled) return null;
+      const yVal = state.compiled.evaluate(xVal);
+      if (!Number.isFinite(yVal)) {
+        if (source === 'manual') showToast(`x = ${formatNum(xVal)} için fonksiyon tanımsız.`, 'error');
+        return null;
+      }
+
+      const existing = state.points.find(p => Math.abs(p.x - xVal) < 1e-9);
+      let pt;
+      if (existing) {
+        existing.y = yVal;
+        existing.source = source;
+        pt = existing;
+      } else {
+        pt = { id: state.nextId++, x: xVal, y: yVal, source };
+        state.points.push(pt);
+      }
+
+      state.latestPointId = pt.id;
+      state.selectedPointId = pt.id;
+      if (animate) state.dropAnim = { pointId: pt.id, startTime: performance.now(), duration: 360 };
+
+      updateCalcCard(pt);
+      renderTable();
+      if (refit && state.autoFit) fitViewToPoints();
+      else draw();
+      return pt;
+    }
+
+    function deletePoint(id) {
+      state.points = state.points.filter(p => p.id !== id);
+      if (state.latestPointId === id) {
+        state.latestPointId = state.points.length ? state.points[state.points.length - 1].id : null;
+      }
+      if (state.selectedPointId === id) {
+        state.selectedPointId = state.points.length ? state.points[state.points.length - 1].id : null;
+      }
+      if (state.hoveredPointId === id) state.hoveredPointId = null;
+
+      if (state.selectedPointId) {
+        const pt = state.points.find(p => p.id === state.selectedPointId);
+        if (pt) updateCalcCard(pt);
+      } else {
+        resetCalcCard();
+      }
+      renderTable();
+      draw();
+    }
+
+    function clearAllPoints() {
+      stopRangeAnimation();
+      state.points = [];
+      state.latestPointId = null;
+      state.selectedPointId = null;
+      state.hoveredPointId = null;
+      resetCalcCard();
+      renderTable();
+      draw();
+      showToast('Tüm noktalar temizlendi.');
+    }
+
+    function updateCalcCard(pt) {
+      if (!pt || !state.compiled) return;
+      const xStr = formatNum(pt.x, 3);
+      const yStr = formatNum(pt.y, 3);
+      calcBadge.textContent = `(${xStr}, ${yStr})`;
+      calcFormula.textContent = buildSubstitutionText(state.compiled.cleaned, pt.x, pt.y);
+      const yDir = pt.y > 0 ? 'yukarı' : (pt.y < 0 ? 'aşağı' : 'eksen üzerinde');
+      calcExplain.innerHTML = `x ekseninde <strong>${xStr}</strong> hizasından ${yDir} ilerleyip y = <strong>${yStr}</strong> noktasında işaretlendi.`;
+    }
+
+    function resetCalcCard() {
+      calcBadge.textContent = '—';
+      calcFormula.textContent = `f(x) = ${state.compiled ? state.compiled.cleaned : state.exprRaw}`;
+      calcExplain.textContent = 'Yeni bir x değeri girerek hesaplamanın adım adım nasıl yapıldığını görebilirsin.';
+    }
+
+    function renderTable() {
+      pointCountBadge.innerHTML = `<span class="dot dot-indigo"></span><span>${state.points.length} nokta</span>`;
+
+      if (state.points.length === 0) {
+        pointsTableBody.innerHTML = '';
+        emptyTableMsg.classList.remove('hidden');
+        return;
+      }
+      emptyTableMsg.classList.add('hidden');
+
+      const rows = [...state.points].reverse().map(p => {
+        const isSel = p.id === state.selectedPointId;
+        const dotClass = p.id === state.latestPointId ? 'dot-red' : 'dot-blue';
+        return `
+          <tr data-point-id="${p.id}" class="${isSel ? 'selected' : ''}">
+            <td>${formatNum(p.x, 3)}</td>
+            <td>${formatNum(p.y, 3)}</td>
+            <td>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <span class="dot ${dotClass}"></span>
+                (${formatNum(p.x, 3)}, ${formatNum(p.y, 3)})
+              </span>
+            </td>
+            <td class="text-right">
+              <button type="button" data-delete-id="${p.id}" title="Noktayı sil" class="delete-pt-btn">✕</button>
+            </td>
+          </tr>
+        `;
+      });
+      pointsTableBody.innerHTML = rows.join('');
+    }
+
+    // =========================================================================
+    // 8. ARALIK VE ADIM HESAPLAMA + ANİMASYON
+    // =========================================================================
+    function computeRangeValues() {
+      const start = normalizeTurkishNumber(rangeStart.value);
+      const end = normalizeTurkishNumber(rangeEnd.value);
+      const step = normalizeTurkishNumber(rangeStep.value);
+
+      if (!Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(step)) {
+        return { error: 'Geçerli sayılar girin' };
+      }
+      if (step <= 0) return { error: 'Adım aralığı 0’dan büyük olmalı' };
+      if (end < start) return { error: 'Bitiş değeri başlangıçtan küçük olamaz' };
+
+      const count = Math.floor((end - start) / step + 1e-9) + 1;
+      if (count > 501) {
+        return { error: `Çok fazla nokta (${count}). En fazla 500 nokta için adım aralığını büyütün.` };
+      }
+
+      const stepStr = rangeStep.value.trim().replace(',', '.');
+      const decPart = stepStr.includes('.') ? stepStr.split('.')[1].length : 0;
+      const precision = Math.min(6, Math.max(decPart, 2));
+
+      const xs = [];
+      for (let i = 0; i < count; i++) {
+        const val = Number((start + i * step).toFixed(precision));
+        if (val <= end + 1e-9) xs.push(val);
+      }
+      return { xs, count: xs.length };
+    }
+
+    function updateRangePreview() {
+      const res = computeRangeValues();
+      if (res.error) {
+        rangePreviewText.textContent = res.error;
+        rangePreviewText.className = 'range-preview error';
+      } else {
+        rangePreviewText.textContent = `${res.count} nokta hesaplanacak`;
+        rangePreviewText.className = 'range-preview';
+      }
+    }
+
+    function stopRangeAnimation() {
+      if (state.rangeTimer) {
+        clearInterval(state.rangeTimer);
+        state.rangeTimer = null;
+      }
+      btnRunRange.classList.remove('hidden');
+      btnStopAnim.classList.add('hidden');
+    }
+
+    function runRangePlot() {
+      if (!applyFunction(funcInput.value, false)) return;
+      const res = computeRangeValues();
+      if (res.error) { showToast(res.error, 'error'); return; }
+      stopRangeAnimation();
+
+      const delay = Number(animSpeed.value);
+      const xs = res.xs;
+
+      if (state.autoFit) {
+        const previewPts = [...state.points];
+        for (const x of xs) {
+          const y = state.compiled.evaluate(x);
+          if (Number.isFinite(y)) previewPts.push({ x, y });
+        }
+        if (previewPts.length > 0) {
+          const oldPts = state.points;
+          state.points = previewPts;
+          fitViewToPoints();
+          state.points = oldPts;
+        }
+      }
+
+      if (delay === 0) {
+        let added = 0;
+        let lastPt = null;
+        for (const x of xs) {
+          const y = state.compiled.evaluate(x);
+          if (!Number.isFinite(y)) continue;
+          const existing = state.points.find(p => Math.abs(p.x - x) < 1e-9);
+          if (existing) {
+            existing.y = y;
+            existing.source = 'range';
+            lastPt = existing;
+          } else {
+            lastPt = { id: state.nextId++, x, y, source: 'range' };
+            state.points.push(lastPt);
+          }
+          added++;
+        }
+        if (lastPt) {
+          state.latestPointId = lastPt.id;
+          state.selectedPointId = lastPt.id;
+          updateCalcCard(lastPt);
+        }
+        renderTable();
+        if (state.autoFit) fitViewToPoints();
+        else draw();
+        showToast(`${added} nokta grafiğe yerleştirildi.`, 'success');
+        return;
+      }
+
+      btnRunRange.classList.add('hidden');
+      btnStopAnim.classList.remove('hidden');
+      let idx = 0;
+
+      state.rangeTimer = setInterval(() => {
+        if (idx >= xs.length) {
+          stopRangeAnimation();
+          showToast(`${xs.length} nokta tamamlandı!`, 'success');
+          return;
+        }
+        addPoint(xs[idx], 'range', false, false);
+        idx++;
+      }, delay);
+    }
+
+    // =========================================================================
+    // 9. OLAY DİNLEYİCİLERİ
+    // =========================================================================
+    document.getElementById('btnApplyFunc').addEventListener('click', () => {
+      if (applyFunction(funcInput.value, true)) showToast('Fonksiyon güncellendi.', 'success');
+    });
+
+    funcInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (applyFunction(funcInput.value, true)) showToast('Fonksiyon güncellendi.', 'success');
+      }
+    });
+
+    document.getElementById('presetContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('.preset-btn');
+      if (!btn) return;
+      funcInput.value = btn.dataset.expr;
+      applyFunction(btn.dataset.expr, true);
+    });
+
+    function switchTab(mode) {
+      if (mode === 'manual') {
+        tabManual.classList.add('active');
+        tabRange.classList.remove('active');
+        panelManual.classList.remove('hidden');
+        panelRange.classList.add('hidden');
+      } else {
+        tabRange.classList.add('active');
+        tabManual.classList.remove('active');
+        panelRange.classList.remove('hidden');
+        panelManual.classList.add('hidden');
+        updateRangePreview();
+      }
+    }
+
+    tabManual.addEventListener('click', () => switchTab('manual'));
+    tabRange.addEventListener('click', () => switchTab('range'));
+
+    manualForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!applyFunction(funcInput.value, false)) return;
+      const xVal = normalizeTurkishNumber(manualXInput.value);
+      if (!Number.isFinite(xVal)) {
+        showToast('Lütfen geçerli bir x sayısı girin (örn: 2 veya 3,5).', 'error');
+        manualXInput.focus();
+        return;
+      }
+      addPoint(xVal, 'manual', true, true);
+      manualXInput.value = '';
+      manualXInput.focus();
+    });
+
+    panelManual.addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-x-btn');
+      if (!btn) return;
+      if (!applyFunction(funcInput.value, false)) return;
+      const val = normalizeTurkishNumber(btn.dataset.quickX);
+      if (Number.isFinite(val)) addPoint(val, 'manual', true, true);
+    });
+
+    rangeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runRangePlot();
+    });
+
+    btnStopAnim.addEventListener('click', () => {
+      stopRangeAnimation();
+      showToast('Çizim durduruldu.');
+    });
+
+    [rangeStart, rangeEnd, rangeStep].forEach(inp => inp.addEventListener('input', updateRangePreview));
+
+    panelRange.addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-step-btn');
+      if (!btn) return;
+      rangeStep.value = btn.dataset.step;
+      updateRangePreview();
+    });
+
+    pointsTableBody.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.delete-pt-btn');
+      if (delBtn) {
+        e.stopPropagation();
+        deletePoint(Number(delBtn.dataset.deleteId));
+        return;
+      }
+      const row = e.target.closest('tr[data-point-id]');
+      if (!row) return;
+      const id = Number(row.dataset.pointId);
+      state.selectedPointId = id;
+      const pt = state.points.find(p => p.id === id);
+      if (pt) {
+        updateCalcCard(pt);
+        state.dropAnim = { pointId: pt.id, startTime: performance.now(), duration: 300 };
+      }
+      renderTable();
+      draw();
+    });
+
+    document.getElementById('btnClearPoints').addEventListener('click', clearAllPoints);
+    document.getElementById('btnZoomIn').addEventListener('click', () => zoomAt(0.75));
+    document.getElementById('btnZoomOut').addEventListener('click', () => zoomAt(1.33));
+    document.getElementById('btnFitPoints').addEventListener('click', fitViewToPoints);
+    document.getElementById('btnResetView').addEventListener('click', resetView);
+
+    toggleCurve.addEventListener('change', () => { state.showCurve = toggleCurve.checked; draw(); });
+    toggleConnect.addEventListener('change', () => { state.connectPoints = toggleConnect.checked; draw(); });
+    toggleGuides.addEventListener('change', () => { state.showGuides = toggleGuides.checked; draw(); });
+    toggleLabels.addEventListener('change', () => { state.showLabels = toggleLabels.checked; draw(); });
+    toggleAutoFit.addEventListener('change', () => {
+      state.autoFit = toggleAutoFit.checked;
+      if (state.autoFit && state.points.length) fitViewToPoints();
+    });
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function findNearestPoint(sx, sy, maxDist = 16) {
+      let best = null;
+      let bestD = maxDist;
+      for (const p of state.points) {
+        const sp = worldToScreen(p.x, p.y);
+        const d = Math.hypot(sp.x - sx, sp.y - sy);
+        if (d < bestD) { bestD = d; best = p; }
+      }
+      return best;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const pos = getPointerPos(e);
+      const hit = findNearestPoint(pos.x, pos.y, 16);
+      if (hit) {
+        state.selectedPointId = hit.id;
+        updateCalcCard(hit);
+        renderTable();
+        draw();
+      }
+      state.isDragging = true;
+      state.dragStartPx = pos;
+      state.dragStartView = { ...state.view };
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = getPointerPos(e);
+      const world = screenToWorld(pos.x, pos.y);
+      state.cursorWorld = world;
+      cursorCoordBadge.textContent = `x: ${formatNum(world.x, 2)} | y: ${formatNum(world.y, 2)}`;
+
+      if (state.isDragging && state.dragStartView) {
+        const { w, h } = getCanvasDims();
+        const dxPx = pos.x - state.dragStartPx.x;
+        const dyPx = pos.y - state.dragStartPx.y;
+        const xSpan = state.dragStartView.xMax - state.dragStartView.xMin;
+        const ySpan = state.dragStartView.yMax - state.dragStartView.yMin;
+        state.view.xMin = state.dragStartView.xMin - (dxPx / w) * xSpan;
+        state.view.xMax = state.dragStartView.xMax - (dxPx / w) * xSpan;
+        state.view.yMin = state.dragStartView.yMin + (dyPx / h) * ySpan;
+        state.view.yMax = state.dragStartView.yMax + (dyPx / h) * ySpan;
+        draw();
+        return;
+      }
+
+      const hit = findNearestPoint(pos.x, pos.y, 16);
+      const newHover = hit ? hit.id : null;
+      if (newHover !== state.hoveredPointId) {
+        state.hoveredPointId = newHover;
+        canvas.style.cursor = newHover ? 'pointer' : 'grab';
+        draw();
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      state.isDragging = false;
+      state.dragStartView = null;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      if (state.hoveredPointId !== null) {
+        state.hoveredPointId = null;
+        draw();
+      }
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      const factor = e.deltaY < 0 ? 0.86 : 1.16;
+      zoomAt(factor, pos.x, pos.y);
+    }, { passive: false });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // =========================================================================
+    // 10. BAŞLANGIÇ YÜKLEMESİ
+    // =========================================================================
+    window.addEventListener('load', () => {
+      applyFunction('4x + 5', false);
+      addPoint(-1, 'manual', false, false);
+      addPoint(0, 'manual', false, false);
+      addPoint(1, 'manual', true, true);
+      resizeCanvas();
+      fitViewToPoints();
+      updateRangePreview();
+    });
+  </script>
+</body>
+</html>
